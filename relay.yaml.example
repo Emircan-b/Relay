@@ -1,0 +1,15 @@
+database_url: postgres://relay:relay@localhost:5432/relay?sslmode=disable
+server_port: 8080
+default_max_attempts: 5
+shutdown_timeout: 30s
+
+queues:
+  email:
+    concurrency: 10
+    poll_interval: 500ms
+  reports:
+    concurrency: 3
+    poll_interval: 2s
+  media:
+    concurrency: 5
+    poll_interval: 1s

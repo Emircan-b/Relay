@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="5">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relay Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f1117; color: #e1e4e8; padding: 2rem; }
+        h1 { font-size: 1.5rem; margin-bottom: 1.5rem; color: #58a6ff; }
+        h2 { font-size: 1.1rem; margin: 1.5rem 0 0.75rem; color: #c9d1d9; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+        th { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 2px solid #30363d; color: #8b949e; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #21262d; font-size: 0.9rem; }
+        tr:hover td { background: #161b22; }
+        .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 10px; font-size: 0.75rem; font-weight: 600; }
+        .pending { background: #1f2937; color: #9ca3af; }
+        .running { background: #1e3a5f; color: #58a6ff; }
+        .completed { background: #1a3a2a; color: #3fb950; }
+        .failed { background: #3d1f1f; color: #f85149; }
+        .dead { background: #2d1b1b; color: #da3633; }
+        .stat-num { font-variant-numeric: tabular-nums; text-align: right; }
+        .footer { margin-top: 2rem; color: #484f58; font-size: 0.8rem; }
+        .empty { color: #484f58; padding: 2rem; text-align: center; }
+        .mono { font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <h1>⚡ Relay Dashboard</h1>
+
+    <h2>Queue Stats</h2>
+    {{if .Stats}}
+    <table>
+        <thead>
+            <tr>
+                <th>Queue</th>
+                <th class="stat-num">Pending</th>
+                <th class="stat-num">Running</th>
+                <th class="stat-num">Completed</th>
+                <th class="stat-num">Failed</th>
+                <th class="stat-num">Dead</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Stats}}
+            <tr>
+                <td class="mono">{{.Queue}}</td>
+                <td class="stat-num">{{.Pending}}</td>
+                <td class="stat-num">{{.Running}}</td>
+                <td class="stat-num">{{.Completed}}</td>
+                <td class="stat-num">{{.Failed}}</td>
+                <td class="stat-num">{{.Dead}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <div class="empty">No queues yet. Enqueue a job to get started.</div>
+    {{end}}
+
+    <h2>Recent Jobs</h2>
+    {{if .RecentJobs}}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Queue</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th class="stat-num">Attempt</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .RecentJobs}}
+            <tr>
+                <td class="mono">{{shortID .ID.String}}</td>
+                <td class="mono">{{.Queue}}</td>
+                <td class="mono">{{.Type}}</td>
+                <td><span class="badge {{statusClass .Status}}">{{.Status}}</span></td>
+                <td class="stat-num">{{.Attempt}} / {{.MaxAttempts}}</td>
+                <td>{{timeAgo .CreatedAt}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <div class="empty">No jobs yet.</div>
+    {{end}}
+
+    <div class="footer">
+        Auto-refreshes every 5 seconds · Updated at {{.UpdatedAt.Format "15:04:05"}}
+    </div>
+</body>
+</html>

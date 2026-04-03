@@ -1,0 +1,10 @@
+queues:
+  email:
+    concurrency: 5
+    poll_interval: 1s
+  reports:
+    concurrency: 3
+    poll_interval: 2s
+  media:
+    concurrency: 2
+    poll_interval: 1s
